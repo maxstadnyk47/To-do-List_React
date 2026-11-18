@@ -5,7 +5,8 @@ const Field = (props) => {
       label,
       type = 'text',
       value,
-      onInput
+      onInput,
+      ref,
    } = props
 
 
@@ -25,6 +26,7 @@ const Field = (props) => {
             type={type}
             value={value}
             onInput={onInput}
+            ref={ref}
          />
       </div>
    )

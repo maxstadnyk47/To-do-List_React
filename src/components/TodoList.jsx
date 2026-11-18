@@ -5,7 +5,9 @@ const TodoList = (props) => {
       tasks = [],
       filteredTasks,
       oneDeleteTaskButton,
-      toggleTask
+      toggleTask,
+      firstIncomleteTaskId,
+      firstIncompleteTaskRef
    } = props
 
 
@@ -31,6 +33,7 @@ const TodoList = (props) => {
             <TodoItem
                className="todo__item"
                key={task.id}
+               ref={task.id === firstIncomleteTaskId ? firstIncompleteTaskRef : null}
                oneDeleteTaskButton={oneDeleteTaskButton}
                toggleTask={toggleTask}
                id={task.id}
