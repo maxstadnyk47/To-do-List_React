@@ -1,17 +1,20 @@
-import { memo } from 'react'
-
+import { memo, useContext } from 'react'
+import { TasksContext } from '../context/TasksContext'
 import TodoItem from './TodoItem'
 
-const TodoList = (props) => {
+const TodoList = () => {
 
    const {
-      tasks = [],
-      filteredTasks,
-      oneDeleteTaskButton,
-      toggleTask,
-      firstIncomleteTaskId,
-      firstIncompleteTaskRef
-   } = props
+      // tasks = [],
+      // filteredTasks,
+      // oneDeleteTaskButton,
+      // toggleTask,
+      // firstIncomleteTaskId,
+      // firstIncompleteTaskRef
+
+      tasks,
+      filteredTasks
+   } = useContext(TasksContext)
 
 
    const hasTasks = tasks.length > 0
@@ -36,9 +39,9 @@ const TodoList = (props) => {
             <TodoItem
                className="todo__item"
                key={task.id}
-               ref={task.id === firstIncomleteTaskId ? firstIncompleteTaskRef : null}
-               oneDeleteTaskButton={oneDeleteTaskButton}
-               toggleTask={toggleTask}
+               // ref={task.id === firstIncomleteTaskId ? firstIncompleteTaskRef : null}
+               // oneDeleteTaskButton={oneDeleteTaskButton}
+               // toggleTask={toggleTask}
                id={task.id}
                title={task.title}
                isDone={task.isDone}

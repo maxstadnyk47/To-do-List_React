@@ -1,7 +1,9 @@
 import Field from './Field'
 import Button from './Button'
+import { useContext } from 'react'
+import { TasksContext } from '../context/TasksContext'
 
-const AddTaskForm = (props) => {
+const AddTaskForm = () => {
 
 
    const {
@@ -9,7 +11,7 @@ const AddTaskForm = (props) => {
       newTaskTitle,
       setNewTaskTitle,
       newTaskInputRef
-   } = props
+   } = useContext(TasksContext)
 
    const onSubmit = (event) => {
       event.preventDefault()
