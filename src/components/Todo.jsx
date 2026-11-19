@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import AddTaskForm from './AddTaskForm'
 import SearchTaskForm from './SearchTaskForm'
 import TodoInfo from './TodoInfo'
@@ -6,6 +6,7 @@ import TodoList from './TodoList'
 import Button from './Button'
 
 const Todo = () => {
+
    const [tasks, setTasks] = useState(() => {
       const savedTask = localStorage.getItem('tasks')
 
@@ -28,21 +29,25 @@ const Todo = () => {
 
 
 
-   const deleteAllTasks = () => {
+   const deleteAllTasks = useCallback(() => {
       const isConfirmed = confirm('Are you sure you want to delete all?')
 
       if (isConfirmed) {
          setTasks([])
       }
-   }
+   }, [])
 
-   const deleteTask = (taskId) => {
+
+
+   const deleteTask = useCallback((taskId) => {
       setTasks(
          tasks.filter((task) => task.id !== taskId)
       )
-   }
+   }, [tasks])
 
-   const toggleTaskComplete = (taskId, isDone) => {
+
+
+   const toggleTaskComplete = useCallback((taskId, isDone) => {
       setTasks(
          tasks.map((task) => {
             if (task.id === taskId) {
@@ -51,10 +56,10 @@ const Todo = () => {
             return task
          })
       )
-   }
+   }, [tasks])
 
 
-   const addTask = () => {
+   const addTask = useCallback(() => {
 
       if (newTaskTitle.trim().length === 0) return
 
@@ -64,13 +69,12 @@ const Todo = () => {
          isDone: false
       }
 
-      setTasks([...tasks, newTask])
+      setTasks((prevTasks) => [...prevTasks, newTask])
       setNewTaskTitle('')
       setSearchQuery('')
       newTaskInputRef.current.focus()
 
-
-   }
+   }, [newTaskTitle])
 
 
    useEffect(() => {
@@ -82,10 +86,21 @@ const Todo = () => {
       newTaskInputRef.current.focus()
    }, [])
 
-   const clearSearchQuery = searchQuery.trim().toLowerCase()
-   const filteredTasks = clearSearchQuery.length > 0
-      ? tasks.filter(({ title }) => title.toLowerCase().includes(clearSearchQuery))
-      : null
+
+
+   const filteredTasks = useMemo(() => {
+      const clearSearchQuery = searchQuery.trim().toLowerCase()
+
+      return clearSearchQuery.length > 0
+         ? tasks.filter(({ title }) => title.toLowerCase().includes(clearSearchQuery))
+         : null
+   }, [searchQuery, tasks])
+
+
+
+   const doneTasks = useMemo(() => {
+      return tasks.filter((task) => task.isDone).length
+   })
 
 
    return (
@@ -103,7 +118,7 @@ const Todo = () => {
          />
          <TodoInfo
             total={tasks.length}
-            done={tasks.filter((task) => task.isDone).length}
+            done={doneTasks}
             handleDelete={deleteAllTasks}
          />
 

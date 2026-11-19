@@ -1,3 +1,6 @@
+
+import { memo } from 'react'
+
 const TodoInfo = (props) => {
    const {
       total,
@@ -13,16 +16,16 @@ const TodoInfo = (props) => {
          <div className="todo__total-tasks">Done {done} from {total} </div>
 
          {hasTasks && (<button onClick={handleDelete}
-          className="todo__delete-all-button" 
-          type="button"
-          >
+            className="todo__delete-all-button"
+            type="button"
+         >
             Delete all
-            </button>)}
-            
+         </button>)}
+
       </div>
 
    )
 
 }
 
-export default TodoInfo
+export default memo(TodoInfo)
