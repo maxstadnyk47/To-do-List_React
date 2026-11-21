@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import useTasks from '../hooks/usetasks'
+import useTasks from '../hooks/useTasks'
 import useIncompleteTaskScroll from '../hooks/useIncompleteTaskScroll'
 
 export const TasksContext = createContext({})
@@ -24,7 +24,7 @@ export const TasksProvider = (props) => {
    } = useTasks()
 
    const {
-      firstIncomleteTaskId,
+      firstIncompleteTaskId,
       firstIncompleteTaskRef,
    } = useIncompleteTaskScroll(tasks)
 
@@ -36,7 +36,7 @@ export const TasksProvider = (props) => {
          value={{
             tasks,
             filteredTasks,
-            firstIncomleteTaskId,
+            firstIncompleteTaskId,
             firstIncompleteTaskRef,
             deleteAllTasks,
             deleteTask,

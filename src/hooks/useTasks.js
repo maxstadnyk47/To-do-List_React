@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import useTasksLocalStorage from './useTasksLocalStorage'
 
 
 const useTasks = () => {
@@ -53,13 +54,11 @@ const useTasks = () => {
    }, [tasks])
 
 
-   const addTask = useCallback(() => {
-
-      if (newTaskTitle.trim().length === 0) return
+   const addTask = useCallback((title) => {
 
       const newTask = {
          id: crypto?.randomUUID() ?? Date.now().toString(),
-         title: newTaskTitle,
+         title,
          isDone: false
       }
 
@@ -68,7 +67,7 @@ const useTasks = () => {
       setSearchQuery('')
       newTaskInputRef.current.focus()
 
-   }, [newTaskTitle])
+   }, [])
 
 
    useEffect(() => {
@@ -93,8 +92,8 @@ const useTasks = () => {
    return {
       tasks,
       filteredTasks,
-      firstIncomleteTaskId,
-      firstIncompleteTaskRef,
+      // firstIncompleteTaskId,
+      // firstIncompleteTaskRef,
       deleteAllTasks,
       deleteTask,
       toggleTaskComplete,

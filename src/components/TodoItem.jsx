@@ -14,7 +14,7 @@ const TodoItem = (props) => {
 
    const {
 
-      firstIncomleteTaskId,
+      firstIncompleteTaskId,
       firstIncompleteTaskRef,
       deleteTask,
       toggleTaskComplete,
@@ -22,7 +22,7 @@ const TodoItem = (props) => {
 
    return (
       <li className={`todo-item ${className}`}
-         ref={id === firstIncomleteTaskId ? firstIncompleteTaskRef : null}
+         ref={id === firstIncompleteTaskId ? firstIncompleteTaskRef : null}
       >
          <input
             className="todo-item__checkbox"

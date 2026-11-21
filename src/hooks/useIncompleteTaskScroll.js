@@ -3,11 +3,11 @@ import { useRef } from "react"
 
 const useIncompleteTaskScroll = (tasks) => {
    const firstIncompleteTaskRef = useRef(null)
-   const firstIncomleteTaskId = tasks.find(({ isDone }) => !isDone)?.id
+   const firstIncompleteTaskId = tasks.find(({ isDone }) => !isDone)?.id
 
    return {
       firstIncompleteTaskRef,
-      firstIncomleteTaskId
+      firstIncompleteTaskId
    }
 }
 
