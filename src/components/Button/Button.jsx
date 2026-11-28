@@ -1,3 +1,6 @@
+
+import styles from './Button.module.scss'
+
 const Button = (props) => {
 
    const {
@@ -10,7 +13,7 @@ const Button = (props) => {
 
    return (
       <button
-         className={`button ${className}`}
+         className={`${styles.button} ${className}`}
          type={type}
          onClick={onClick}
          disabled={isDisabled}
