@@ -1,60 +1,70 @@
-import { createContext } from 'react'
+import {createContext, useMemo} from 'react'
 import useTasks from './useTasks'
 import useIncompleteTaskScroll from './useIncompleteTaskScroll'
 
 export const TasksContext = createContext({})
 
 export const TasksProvider = (props) => {
-   const { children } = props
+  const { children } = props
 
-   const {
-      tasks,
-      filteredTasks,
+  const {
+    tasks,
+    filteredTasks,
+    deleteTask,
+    deleteAllTasks,
+    toggleTaskComplete,
+    newTaskTitle,
+    setNewTaskTitle,
+    searchQuery,
+    setSearchQuery,
+    newTaskInputRef,
+    addTask,
+    disappearingTaskId,
+    appearingTaskId,
+  } = useTasks()
 
-      deleteAllTasks,
-      deleteTask,
-      toggleTaskComplete,
+  const {
+    firstIncompleteTaskRef,
+    firstIncompleteTaskId,
+  } = useIncompleteTaskScroll(tasks)
 
-      newTaskTitle,
-      setNewTaskTitle,
-      searchQuery,
-      setSearchQuery,
-      newTaskInputRef,
-      addTask,
-      disappearingTaskId,
-      appearingTaskId
-   } = useTasks()
+  const value = useMemo(() => ({
+    tasks,
+    filteredTasks,
+    deleteTask,
+    deleteAllTasks,
+    toggleTaskComplete,
+    newTaskTitle,
+    setNewTaskTitle,
+    searchQuery,
+    setSearchQuery,
+    newTaskInputRef,
+    addTask,
+    disappearingTaskId,
+    appearingTaskId,
+    firstIncompleteTaskRef,
+    firstIncompleteTaskId,
+  }), [
+    tasks,
+    filteredTasks,
+    deleteTask,
+    deleteAllTasks,
+    toggleTaskComplete,
+    newTaskTitle,
+    setNewTaskTitle,
+    searchQuery,
+    setSearchQuery,
+    newTaskInputRef,
+    addTask,
+    disappearingTaskId,
+    appearingTaskId,
+    firstIncompleteTaskRef,
+    firstIncompleteTaskId,
+  ])
 
-   const {
-      firstIncompleteTaskId,
-      firstIncompleteTaskRef,
-   } = useIncompleteTaskScroll(tasks)
-
-
-
-
-   return (
-      <TasksContext.Provider
-         value={{
-            tasks,
-            filteredTasks,
-            firstIncompleteTaskId,
-            firstIncompleteTaskRef,
-            deleteAllTasks,
-            deleteTask,
-            toggleTaskComplete,
-
-            newTaskTitle,
-            setNewTaskTitle,
-            searchQuery,
-            setSearchQuery,
-            newTaskInputRef,
-            addTask,
-            disappearingTaskId,
-            appearingTaskId
-         }}
-      >
-         {children}
-      </TasksContext.Provider>
-   )
+  return (
+    <TasksContext.Provider value={value}>
+      {children}
+    </TasksContext.Provider>
+  )
 }
