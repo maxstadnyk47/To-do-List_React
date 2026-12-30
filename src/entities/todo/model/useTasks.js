@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useReducer } from 'react'
 import tasksAPI from '@/shared/api/tasks'
+import useTasksLocalStorage from './useTasksLocalStorage'
 
 const tasksReducer = (state, action) => {
   switch (action.type) {
@@ -29,7 +30,8 @@ const tasksReducer = (state, action) => {
 }
 
 const useTasks = () => {
-  const [tasks, dispatch] = useReducer(tasksReducer, [])
+  const { savedTasks, saveTasks } = useTasksLocalStorage()
+  const [tasks, dispatch] = useReducer(tasksReducer, savedTasks ?? [])
 
   const [searchQuery, setSearchQuery] = useState('')
   const [disappearingTaskId, setDisappearingTaskId] = useState(null)
@@ -37,58 +39,63 @@ const useTasks = () => {
 
   const newTaskInputRef = useRef(null)
 
+  useEffect(() => {
+    saveTasks(tasks)
+  }, [tasks])
+
   const deleteAllTasks = useCallback(() => {
     const isConfirmed = confirm('Are you sure you want to delete all?')
 
     if (isConfirmed) {
-      tasksAPI.deleteAll(tasks)
-        .then(() => dispatch({ type: 'DELETE_ALL' }))
+      dispatch({ type: 'DELETE_ALL' })
+      tasksAPI.deleteAll(tasks).catch(() => { })
     }
   }, [tasks])
 
   const deleteTask = useCallback((taskId) => {
-    tasksAPI.delete(taskId)
-      .then(() => {
-        setDisappearingTaskId(taskId)
-        setTimeout(() => {
-          dispatch({ type: 'DELETE', id: taskId })
-          setDisappearingTaskId(null)
-        }, 400)
-      })
+    setDisappearingTaskId(taskId)
+    setTimeout(() => {
+      dispatch({ type: 'DELETE', id: taskId })
+      setDisappearingTaskId(null)
+    }, 400)
+
+    tasksAPI.delete(taskId).catch(() => { })
   }, [])
 
   const toggleTaskComplete = useCallback((taskId, isDone) => {
-    tasksAPI.toggleComplete(taskId, isDone)
-      .then(() => {
-        dispatch({ type: 'TOGGLE_COMPLETE', id: taskId, isDone })
-      })
+    dispatch({ type: 'TOGGLE_COMPLETE', id: taskId, isDone })
+    tasksAPI.toggleComplete(taskId, isDone).catch(() => { })
   }, [])
 
   const addTask = useCallback((title, callbackAfterAdding) => {
     const newTask = {
+      id: crypto.randomUUID(),
       title,
       isDone: false,
     }
 
-    tasksAPI.add(newTask)
-      .then((addedTask) => {
-        dispatch({ type: 'ADD', task: addedTask })
-        callbackAfterAdding()
-        setSearchQuery('')
-        newTaskInputRef.current.focus()
-        setAppearingTaskId(addedTask.id)
-        setTimeout(() => {
-          setAppearingTaskId(null)
-        }, 400)
-      })
+    dispatch({ type: 'ADD', task: newTask })
+    callbackAfterAdding()
+    setSearchQuery('')
+    newTaskInputRef.current?.focus()
+    setAppearingTaskId(newTask.id)
+    setTimeout(() => {
+      setAppearingTaskId(null)
+    }, 400)
+
+    tasksAPI.add(newTask).catch(() => { })
   }, [])
 
   useEffect(() => {
-    newTaskInputRef.current.focus()
+    newTaskInputRef.current?.focus()
 
-    tasksAPI.getAll().then((serverTasks) => {
-      dispatch({ type: 'SET_ALL', tasks: serverTasks })
-    })
+    tasksAPI.getAll()
+      .then((serverTasks) => {
+        if (Array.isArray(serverTasks)) {
+          dispatch({ type: 'SET_ALL', tasks: serverTasks })
+        }
+      })
+      .catch(() => { })
   }, [])
 
   const filteredTasks = useMemo(() => {
